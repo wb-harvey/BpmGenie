@@ -15,13 +15,15 @@ namespace bpmGenie
         private const int NumChannels = 1; // mono
 
         /// <summary>
-        /// Decodes an audio file to mono float samples at <see cref="SampleRate"/>.
+        /// Decodes an audio file to mono float samples at <paramref name="sampleRate"/> Hz
+        /// (defaults to <see cref="SampleRate"/>).
         /// </summary>
         /// <param name="filePath">Path to the audio file.</param>
         /// <param name="ct">Cancellation token.</param>
         /// <param name="startSeconds">Optional start offset in seconds.</param>
         /// <param name="durationSeconds">Optional length to decode in seconds.</param>
-        public static async Task<float[]> DecodeAsync(string filePath, CancellationToken ct, int? startSeconds = null, int? durationSeconds = null)
+        /// <param name="sampleRate">Target mono sample rate in Hz.</param>
+        public static async Task<float[]> DecodeAsync(string filePath, CancellationToken ct, int? startSeconds = null, int? durationSeconds = null, int sampleRate = SampleRate)
         {
             string tempPcm = Path.Combine(Path.GetTempPath(), $"bg_bpm_{Guid.NewGuid():N}.raw");
 
@@ -48,11 +50,11 @@ namespace bpmGenie
                 if (startSeconds.HasValue) timeArgs += $"-ss {startSeconds.Value} ";
                 if (durationSeconds.HasValue) timeArgs += $"-t {durationSeconds.Value} ";
 
-                // Decode to raw 32-bit float, mono, 11025 Hz
+                // Decode to raw 32-bit float, mono, target sampleRate Hz
                 var psi = new ProcessStartInfo
                 {
                     FileName = ffmpegPath,
-                    Arguments = $"-y -nostdin {timeArgs}-i \"{filePath}\" -vn -ac {NumChannels} -ar {SampleRate} -f f32le -acodec pcm_f32le \"{tempPcm}\"",
+                    Arguments = $"-y -nostdin {timeArgs}-i \"{filePath}\" -vn -ac {NumChannels} -ar {sampleRate} -f f32le -acodec pcm_f32le \"{tempPcm}\"",
                     CreateNoWindow = true,
                     UseShellExecute = false,
                     RedirectStandardError = true,

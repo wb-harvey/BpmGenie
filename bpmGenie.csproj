@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>2.0.3</Version>
+    <Version>3.0.0</Version>
     <Copyright>(c) 2026 William Harvey</Copyright>
   </PropertyGroup>
 
@@ -23,14 +23,18 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The BPM analysis (BpmAnalyzerV2), also used by other apps as BpmGenie.Core.dll -->
+    <!-- The BPM analysis library (IBpmAnalyzer, V1, V2, BeatThis), also used by other apps as BpmGenie.Core.dll -->
     <ProjectReference Include="BpmGenie.Core\BpmGenie.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- FFmpeg 9.0.2 (LGPL), the build sealed for the ABX apps, in an ffmpeg
+    <!-- FFmpeg 9.1 (LGPL), the build sealed for the ABX apps, in an ffmpeg
          folder next to bpmGenie.exe (see AudioDecoder) -->
-    <None Include="C:\tools\abx\ffmpeg\ffmpeg.exe" Link="ffmpeg\ffmpeg.exe" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="C:\tools\abx\ffmpeg\ffmpeg.exe" Condition="Exists('C:\tools\abx\ffmpeg\ffmpeg.exe')" Link="ffmpeg\ffmpeg.exe" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Pre-converted Beat This! and MusicalKeyCNN / OpenKeyScan ONNX models -->
+    <None Include="models\beat_this.onnx" Condition="Exists('models\beat_this.onnx')" Link="models\beat_this.onnx" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="models\keynet.onnx" Condition="Exists('models\keynet.onnx')" Link="models\keynet.onnx" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="models\openkeyscan3.onnx" Condition="Exists('models\openkeyscan3.onnx')" Link="models\openkeyscan3.onnx" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -20,8 +20,14 @@ partial class frmMain
         System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
         System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
         System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
+        System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
         this.pnlTop = new System.Windows.Forms.Panel();
         this.lblTitle = new System.Windows.Forms.Label();
+        this.btnKeyModels = new System.Windows.Forms.Button();
+        this.cmbKeyFormat = new System.Windows.Forms.ComboBox();
+        this.cmbAnalyzer = new System.Windows.Forms.ComboBox();
         this.btnSelectFolder = new System.Windows.Forms.Button();
         this.pnlBottom = new System.Windows.Forms.Panel();
         this.lblStatus = new System.Windows.Forms.Label();
@@ -35,6 +41,9 @@ partial class frmMain
         this.colStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
         this.colBpm = new System.Windows.Forms.DataGridViewTextBoxColumn();
         this.colTag = new System.Windows.Forms.DataGridViewTextBoxColumn();
+        this.colKey = new System.Windows.Forms.DataGridViewTextBoxColumn();
+        this.colKeyVotes = new System.Windows.Forms.DataGridViewTextBoxColumn();
+        this.colKeyTag = new System.Windows.Forms.DataGridViewTextBoxColumn();
         this.colPath = new System.Windows.Forms.DataGridViewTextBoxColumn();
         this.pnlTop.SuspendLayout();
         this.pnlBottom.SuspendLayout();
@@ -45,12 +54,58 @@ partial class frmMain
         // 
         this.pnlTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(35)))));
         this.pnlTop.Controls.Add(this.lblTitle);
+        this.pnlTop.Controls.Add(this.btnKeyModels);
+        this.pnlTop.Controls.Add(this.cmbKeyFormat);
+        this.pnlTop.Controls.Add(this.cmbAnalyzer);
         this.pnlTop.Controls.Add(this.btnSelectFolder);
         this.pnlTop.Dock = System.Windows.Forms.DockStyle.Top;
         this.pnlTop.Location = new System.Drawing.Point(0, 0);
         this.pnlTop.Name = "pnlTop";
-        this.pnlTop.Size = new System.Drawing.Size(900, 70);
+        this.pnlTop.Size = new System.Drawing.Size(1120, 70);
         this.pnlTop.TabIndex = 0;
+        // 
+        // btnKeyModels
+        // 
+        this.btnKeyModels.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+        this.btnKeyModels.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(52)))), ((int)(((byte)(62)))));
+        this.btnKeyModels.FlatAppearance.BorderSize = 0;
+        this.btnKeyModels.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+        this.btnKeyModels.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
+        this.btnKeyModels.ForeColor = System.Drawing.Color.White;
+        this.btnKeyModels.Location = new System.Drawing.Point(455, 22);
+        this.btnKeyModels.Name = "btnKeyModels";
+        this.btnKeyModels.Size = new System.Drawing.Size(140, 26);
+        this.btnKeyModels.TabIndex = 4;
+        this.btnKeyModels.Text = "Key Models (2)...";
+        this.btnKeyModels.UseVisualStyleBackColor = false;
+        this.btnKeyModels.Click += new System.EventHandler(this.btnKeyModels_Click);
+        // 
+        // cmbKeyFormat
+        // 
+        this.cmbKeyFormat.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+        this.cmbKeyFormat.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(45)))), ((int)(((byte)(52)))));
+        this.cmbKeyFormat.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+        this.cmbKeyFormat.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+        this.cmbKeyFormat.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
+        this.cmbKeyFormat.ForeColor = System.Drawing.Color.White;
+        this.cmbKeyFormat.Location = new System.Drawing.Point(603, 22);
+        this.cmbKeyFormat.Name = "cmbKeyFormat";
+        this.cmbKeyFormat.Size = new System.Drawing.Size(162, 26);
+        this.cmbKeyFormat.TabIndex = 3;
+        this.cmbKeyFormat.SelectedIndexChanged += new System.EventHandler(this.cmbKeyFormat_SelectedIndexChanged);
+        // 
+        // cmbAnalyzer
+        // 
+        this.cmbAnalyzer.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+        this.cmbAnalyzer.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(45)))), ((int)(((byte)(52)))));
+        this.cmbAnalyzer.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+        this.cmbAnalyzer.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+        this.cmbAnalyzer.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
+        this.cmbAnalyzer.ForeColor = System.Drawing.Color.White;
+        this.cmbAnalyzer.Location = new System.Drawing.Point(775, 22);
+        this.cmbAnalyzer.Name = "cmbAnalyzer";
+        this.cmbAnalyzer.Size = new System.Drawing.Size(175, 26);
+        this.cmbAnalyzer.TabIndex = 2;
         // 
         // lblTitle
         // 
@@ -71,7 +126,7 @@ partial class frmMain
         this.btnSelectFolder.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         this.btnSelectFolder.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
         this.btnSelectFolder.ForeColor = System.Drawing.Color.White;
-        this.btnSelectFolder.Location = new System.Drawing.Point(745, 18);
+        this.btnSelectFolder.Location = new System.Drawing.Point(965, 18);
         this.btnSelectFolder.Name = "btnSelectFolder";
         this.btnSelectFolder.Size = new System.Drawing.Size(130, 35);
         this.btnSelectFolder.TabIndex = 0;
@@ -89,7 +144,7 @@ partial class frmMain
         this.pnlBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
         this.pnlBottom.Location = new System.Drawing.Point(0, 530);
         this.pnlBottom.Name = "pnlBottom";
-        this.pnlBottom.Size = new System.Drawing.Size(900, 70);
+        this.pnlBottom.Size = new System.Drawing.Size(1120, 70);
         this.pnlBottom.TabIndex = 1;
         // 
         // lblStatus
@@ -107,9 +162,9 @@ partial class frmMain
         // 
         this.progressBar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
         | System.Windows.Forms.AnchorStyles.Right)));
-        this.progressBar.Location = new System.Drawing.Point(220, 30);
+        this.progressBar.Location = new System.Drawing.Point(300, 30);
         this.progressBar.Name = "progressBar";
-        this.progressBar.Size = new System.Drawing.Size(380, 10);
+        this.progressBar.Size = new System.Drawing.Size(520, 10);
         this.progressBar.Style = System.Windows.Forms.ProgressBarStyle.Continuous;
         this.progressBar.TabIndex = 0;
         // 
@@ -121,7 +176,7 @@ partial class frmMain
         this.btnApply.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         this.btnApply.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
         this.btnApply.ForeColor = System.Drawing.Color.White;
-        this.btnApply.Location = new System.Drawing.Point(630, 18);
+        this.btnApply.Location = new System.Drawing.Point(850, 18);
         this.btnApply.Name = "btnApply";
         this.btnApply.Size = new System.Drawing.Size(120, 35);
         this.btnApply.TabIndex = 2;
@@ -138,7 +193,7 @@ partial class frmMain
         this.btnClose.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         this.btnClose.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
         this.btnClose.ForeColor = System.Drawing.Color.White;
-        this.btnClose.Location = new System.Drawing.Point(760, 18);
+        this.btnClose.Location = new System.Drawing.Point(980, 18);
         this.btnClose.Name = "btnClose";
         this.btnClose.Size = new System.Drawing.Size(115, 35);
         this.btnClose.TabIndex = 3;
@@ -170,6 +225,9 @@ partial class frmMain
         this.colTitle,
         this.colArtist,
         this.colStatus,
+        this.colKey,
+        this.colKeyVotes,
+        this.colKeyTag,
         this.colBpm,
         this.colTag,
         this.colPath});
@@ -199,7 +257,7 @@ partial class frmMain
         this.gridFiles.RowHeadersVisible = false;
         this.gridFiles.RowTemplate.Height = 35;
         this.gridFiles.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-        this.gridFiles.Size = new System.Drawing.Size(900, 460);
+        this.gridFiles.Size = new System.Drawing.Size(1120, 460);
         this.gridFiles.TabIndex = 2;
         // 
         // colFileName
@@ -248,10 +306,40 @@ partial class frmMain
         // 
         dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
         this.colTag.DefaultCellStyle = dataGridViewCellStyle5;
-        this.colTag.HeaderText = "Tag";
+        this.colTag.HeaderText = "BPM Tag";
         this.colTag.Name = "colTag";
         this.colTag.ReadOnly = true;
-        this.colTag.Width = 80;
+        this.colTag.Width = 75;
+        // 
+        // colKey
+        // 
+        dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+        dataGridViewCellStyle6.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
+        dataGridViewCellStyle6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(220)))), ((int)(((byte)(180)))));
+        this.colKey.DefaultCellStyle = dataGridViewCellStyle6;
+        this.colKey.HeaderText = "Key";
+        this.colKey.Name = "colKey";
+        this.colKey.ReadOnly = true;
+        this.colKey.Width = 75;
+        // 
+        // colKeyVotes
+        // 
+        dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+        dataGridViewCellStyle8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(180)))), ((int)(((byte)(180)))), ((int)(((byte)(190)))));
+        this.colKeyVotes.DefaultCellStyle = dataGridViewCellStyle8;
+        this.colKeyVotes.HeaderText = "Votes";
+        this.colKeyVotes.Name = "colKeyVotes";
+        this.colKeyVotes.ReadOnly = true;
+        this.colKeyVotes.Width = 68;
+        // 
+        // colKeyTag
+        // 
+        dataGridViewCellStyle7.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+        this.colKeyTag.DefaultCellStyle = dataGridViewCellStyle7;
+        this.colKeyTag.HeaderText = "Key Tag";
+        this.colKeyTag.Name = "colKeyTag";
+        this.colKeyTag.ReadOnly = true;
+        this.colKeyTag.Width = 75;
         // 
         // colPath
         // 
@@ -265,14 +353,14 @@ partial class frmMain
         this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
         this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
         this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(45)))));
-        this.ClientSize = new System.Drawing.Size(900, 600);
+        this.ClientSize = new System.Drawing.Size(1120, 600);
         this.Controls.Add(this.gridFiles);
         this.Controls.Add(this.pnlBottom);
         this.Controls.Add(this.pnlTop);
-        this.MinimumSize = new System.Drawing.Size(660, 400);
+        this.MinimumSize = new System.Drawing.Size(860, 400);
         this.Name = "frmMain";
         this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-        this.Text = "BPM Genie - MP3 BPM Scanner";
+        this.Text = "BPM Genie - MP3 BPM & Key Scanner";
         this.pnlTop.ResumeLayout(false);
         this.pnlTop.PerformLayout();
         this.pnlBottom.ResumeLayout(false);
@@ -284,6 +372,9 @@ partial class frmMain
 
     private System.Windows.Forms.Panel pnlTop;
     private System.Windows.Forms.Label lblTitle;
+    private System.Windows.Forms.Button btnKeyModels;
+    private System.Windows.Forms.ComboBox cmbKeyFormat;
+    private System.Windows.Forms.ComboBox cmbAnalyzer;
     private System.Windows.Forms.Button btnSelectFolder;
     private System.Windows.Forms.Panel pnlBottom;
     private System.Windows.Forms.Label lblStatus;
@@ -297,5 +388,8 @@ partial class frmMain
     private System.Windows.Forms.DataGridViewTextBoxColumn colStatus;
     private System.Windows.Forms.DataGridViewTextBoxColumn colBpm;
     private System.Windows.Forms.DataGridViewTextBoxColumn colTag;
+    private System.Windows.Forms.DataGridViewTextBoxColumn colKey;
+    private System.Windows.Forms.DataGridViewTextBoxColumn colKeyVotes;
+    private System.Windows.Forms.DataGridViewTextBoxColumn colKeyTag;
     private System.Windows.Forms.DataGridViewTextBoxColumn colPath;
 }

@@ -1,3 +1,8 @@
+// BpmGenie.Core - BPM detection of bpmGenie
+// Copyright (c) 2026 William Harvey
+//
+// Licensed under the MIT License. See LICENSE for the full text.
+
 using System;
 using System.Threading;
 using NWaves.Transforms;
@@ -7,19 +12,54 @@ namespace bpmGenie
 {
     /// <summary>
     /// The BPM analysis shipped in bpmGenie 1.0: hand-framed FFT, complex domain
-    /// onset detection and autocorrelation. Kept unchanged so its results can be
-    /// reproduced and compared against later versions.
+    /// onset detection and integer-lag autocorrelation. Kept unchanged so its results
+    /// can be reproduced and compared against later versions.
     /// </summary>
-    public static class BpmAnalyzerV1
+    public sealed class BpmAnalyzerV1 : IBpmAnalyzer
     {
+        /// <summary>The sample rate V1 expects (mono).</summary>
+        public const int SampleRate = 11025;
+
+        /// <inheritdoc />
+        public string Name => "V1";
+
+        /// <inheritdoc />
+        int IBpmAnalyzer.SampleRate => SampleRate;
+
+        /// <inheritdoc />
+        public BpmAnalysisResult Analyze(ReadOnlySpan<float> samples, CancellationToken cancellationToken = default)
+        {
+            double bpm = AnalyzeBpm(samples, cancellationToken);
+            return bpm > 0 ? new BpmAnalysisResult { Bpm = bpm } : BpmAnalysisResult.Empty;
+        }
+
+        /// <inheritdoc />
+        public BpmAnalysisResult Analyze(ReadOnlySpan<float> samples, int sampleRate, CancellationToken cancellationToken = default)
+        {
+            if (sampleRate == SampleRate)
+                return Analyze(samples, cancellationToken);
+
+            float[] resampled = AudioResampler.Resample(samples, sampleRate, SampleRate);
+            return Analyze(resampled.AsSpan(), cancellationToken);
+        }
+
+        /// <inheritdoc />
+        public void Dispose()
+        {
+        }
+
         /// <summary>
-        /// Detects the BPM of mono samples at <see cref="AudioDecoder.SampleRate"/>.
+        /// Detects the BPM of mono samples at <see cref="SampleRate"/>.
         /// </summary>
         /// <returns>Detected BPM rounded to nearest integer, or 0 if detection failed.</returns>
         public static int Analyze(float[] signal, CancellationToken ct)
         {
-            const int SampleRate = AudioDecoder.SampleRate;
+            if (signal.Length == 0) return 0;
+            return (int)Math.Round(AnalyzeBpm(signal, ct));
+        }
 
+        private static double AnalyzeBpm(ReadOnlySpan<float> signal, CancellationToken ct)
+        {
             if (signal.Length == 0) return 0;
 
             ct.ThrowIfCancellationRequested();
@@ -95,7 +135,7 @@ namespace bpmGenie
 
             ct.ThrowIfCancellationRequested();
 
-            // Optional: Smooth ODF or subtract local mean (median filter or simple mean)
+            // Smooth ODF / subtract local mean
             float[] smoothedOdf = new float[odf.Length];
             int localMeanSize = 10;
             for (int i = 0; i < odf.Length; i++)
@@ -147,7 +187,7 @@ namespace bpmGenie
                 }
             }
 
-            return (int)Math.Round(bestBpm);
+            return bestBpm;
         }
     }
 }

@@ -16,10 +16,40 @@ namespace bpmGenie
     /// the NWaves short-time Fourier transform, and the autocorrelation peak
     /// refined to a fractional lag.
     /// </summary>
-    public static class BpmAnalyzerV2
+    public sealed class BpmAnalyzerV2 : IBpmAnalyzer
     {
         /// <summary>The sample rate Analyze expects (mono): low, which favours bass and rhythm and is fast.</summary>
         public const int SampleRate = 11025;
+
+        /// <inheritdoc />
+        public string Name => "V2";
+
+        /// <inheritdoc />
+        int IBpmAnalyzer.SampleRate => SampleRate;
+
+        /// <inheritdoc />
+        public BpmAnalysisResult Analyze(ReadOnlySpan<float> samples, CancellationToken cancellationToken = default)
+        {
+            if (samples.Length == 0) return BpmAnalysisResult.Empty;
+            double bpm = AnalyzeBpm(samples.ToArray(), cancellationToken);
+            return bpm > 0 ? new BpmAnalysisResult { Bpm = bpm } : BpmAnalysisResult.Empty;
+        }
+
+        /// <inheritdoc />
+        public BpmAnalysisResult Analyze(ReadOnlySpan<float> samples, int sampleRate, CancellationToken cancellationToken = default)
+        {
+            if (sampleRate == SampleRate)
+                return Analyze(samples, cancellationToken);
+
+            float[] resampled = AudioResampler.Resample(samples, sampleRate, SampleRate);
+            double bpm = AnalyzeBpm(resampled, cancellationToken);
+            return bpm > 0 ? new BpmAnalysisResult { Bpm = bpm } : BpmAnalysisResult.Empty;
+        }
+
+        /// <inheritdoc />
+        public void Dispose()
+        {
+        }
 
         private const int FftSize = 1024;
         private const int HopSize = 256;
@@ -32,6 +62,12 @@ namespace bpmGenie
         /// </summary>
         /// <returns>Detected BPM rounded to nearest integer, or 0 if the audio is silent or has no beat.</returns>
         public static int Analyze(float[] signal, CancellationToken ct)
+        {
+            double bpm = AnalyzeBpm(signal, ct);
+            return bpm > 0 ? (int)Math.Round(bpm) : 0;
+        }
+
+        private static double AnalyzeBpm(float[] signal, CancellationToken ct)
         {
             if (signal.Length == 0) return 0;
 
@@ -131,7 +167,7 @@ namespace bpmGenie
         /// picks the best lag weighted toward 120 BPM (as V1), and refines it to
         /// a fractional lag so the tempo isn't limited to whole frame lags.
         /// </summary>
-        private static int EstimateTempo(float[] smoothedOdf)
+        private static double EstimateTempo(float[] smoothedOdf)
         {
             const int MinBpm = 60;
             const int MaxBpm = 200;
@@ -170,7 +206,7 @@ namespace bpmGenie
             // No onsets at all scores every lag 0; don't report the first lag tried (215 BPM)
             if (bestLag == 0 || maxCorrelation <= 0) return 0;
 
-            return (int)Math.Round(60.0 * frameRate / RefineBeatPeriod(smoothedOdf, bestLag));
+            return 60.0 * frameRate / RefineBeatPeriod(smoothedOdf, bestLag);
         }
 
         /// <summary>

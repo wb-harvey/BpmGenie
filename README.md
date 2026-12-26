@@ -1,23 +1,25 @@
-BPM Scanner (MIT)
-=================
+BPMgenie
+========
 
-BPM Scanner is an open-source windows program designed to automatically detect the tempo (Beats Per Minute) of audio files. 
+BPMgenie is an open-source windows program designed to automatically detect the tempo (Beats Per Minute) and musical key of audio files. 
 It is released under the MIT License.
 
 FEATURES
 --------
 * Free software
-* Very high-accuracy BPM detection
-* Inspired by the digital signal processing (DSP) approach of MIXXX (https://mixxx.org/); no MIXXX code is used
-** Uses FFmpeg to decode the first 60 seconds into mono 11025Hz PCM data
-** Computes the Short-Time Fourier Transform (STFT)
-** Uses complex domain onset detection (change in magnitude and phase) to find beat onsets
-** Autocorrelates the onsets over 60-200 BPM, with log-normal prior weighting around 120 BPM
-** Refines the beat period to a fraction of a frame, so the BPM isn't limited to coarse steps (2.0)
-*** Uses FFmpeg to read files (ffmpeg.org), LGPL
-*** Uses NWAVES to analyze audio (https://github.com/ar1st0crat/NWaves), MIT
-*** Uses Taglib# to read/write ID3 tags (https://github.com/mono/taglib-sharp), LGPL
-*** Open-source under the MIT License.
+* Very high-accuracy BPM detection with pluggable algorithms behind a standard `IBpmAnalyzer` interface:
+  * **Beat This! (AI)** — C# port of `mosynthkey/beat_this_cpp` (CPJKU/beat_this ISMIR 2024 transformer model via ONNX Runtime + DirectML GPU acceleration, 128-band Slaney log-Mel spectrogram at 22050 Hz, with both Minimal peak-picking and madmom-compatible DBN Viterbi postprocessing)
+  * **BpmGenie V2 (DSP)** — NWaves STFT, complex-domain onset detection, autocorrelation over 60–200 BPM with log-normal prior around 120 BPM, and fractional beat-period refinement (11025 Hz)
+  * **BpmGenie V1 (Legacy)** — Original 1.0 hand-framed FFT + integer-lag autocorrelation algorithm preserved for regression verification
+* Musical key detection behind a standard `IKeyAnalyzer` interface with selectable algorithms and quorum voting (`KeyAnalyzerFactory` & `EnsembleKeyAnalyzer`):
+  * **KeyNet** (`a1ex90/MusicalKeyCNN`, `keynet.onnx`, Nf=20, 1.85 MB, MIT) — single-pass or with **Semitone TTA** (`-2..+2` semitones)
+  * **OpenKeyScan3** (`rekordcloud/openkeyscan-analyzer`, `openkeyscan3.onnx`, Nf=64, 18.8 MB, MIT) — single-pass or with **Semitone TTA**
+  * **Chroma Profile (DSP)** — clean-room MIT 12-pitch-class tuning-compensated chromagram + Shaath key profiles (zero ML)
+  * Combine any subset via **Weighted Probability Ensemble**, **Quorum with Fallback**, or **Strict Quorum**, preserving every individual algorithm's vote and supporting Standard ID3v2 `TKEY` (`Am`, `C`, `F#m`), Camelot (`8A`, `8B`), and Open Key (`1m`, `1d`) notations
+* Saves detected BPM (`TBPM`) and Key (`TKEY`) directly to ID3v2 tags without modifying other tags
+* Uses FFmpeg to decode the first 60 seconds into mono 32-bit float PCM at the selected analyzer's sample rate
+* Uses ONNX Runtime DirectML (MIT), NWaves (MIT), and TagLib# (LGPL)
+* Open-source under the MIT License.
 
 INSTALLATION
 ------------
@@ -27,26 +29,28 @@ You can download the compiled executable and supporting libraries from http://wi
 USAGE
 -----
 Run the program. Bypass the stupid Windows smartscreen warnings, because it has no certificate.
-1. Click Select Folder
-2. Navigate to the folder where you keep your MP3 files.
-3. Click Select Folder and wait for it to scan
-4. Click Apply to save BPM values to ID3 tags
+1. Choose the BPM analyzer (Beat This! (AI), Beat This! DBN (AI), BpmGenie V2 (DSP), or BpmGenie V1 (Legacy)) and Key notation (Standard, Camelot, Open Key, or Off)
+2. Click Select Folder
+3. Navigate to the folder where you keep your MP3 files.
+4. Click Select Folder and wait for it to scan
+5. Click Apply to save BPM (`TBPM`) and Key (`TKEY`) values to ID3v2 tags
 Close or repeat
 
 LIBRARY
 
-BpmGenie.Core (BpmGenie.Core.dll, net10.0, MIT) holds the BPM analysis (bpmGenie.BpmAnalyzerV2).
-bpmGenie and the bench use it, and other programs can too: decode the audio to mono float samples at
-BpmAnalyzerV2.SampleRate (11025 Hz) and call BpmAnalyzerV2.Analyze(samples, cancellationToken), which returns
-the BPM rounded to a whole number, or 0 for silence or no beat. It needs NWaves.dll (MIT) next to it.
+BpmGenie.Core (BpmGenie.Core.dll, net10.0, MIT) exposes standard `IBpmAnalyzer` and `IKeyAnalyzer` interfaces:
+- `BeatThisAnalyzer` (`IBpmAnalyzer`, SampleRate = 22050 Hz; uses `models/beat_this.onnx`, DirectML GPU with CPU fallback)
+- `BpmAnalyzerV2` (`IBpmAnalyzer`, SampleRate = 11025 Hz; static `BpmAnalyzerV2.Analyze(samples, ct)` preserved)
+- `BpmAnalyzerV1` (`IBpmAnalyzer`, SampleRate = 11025 Hz; static `BpmAnalyzerV1.Analyze(samples, ct)` preserved)
+- `MusicalKeyCnnAnalyzer` (`IKeyAnalyzer`, SampleRate = 11025 Hz; uses `models/keynet.onnx`, returns `KeyAnalysisResult` with `StandardKey`, `DisplayName`, `Camelot`, `OpenKey`, and `Confidence`)
 
 TESTING
 -------
-Bench\bpmGenie.Bench is a console program that runs the 1.0 analysis (BpmAnalyzerV1) and the
-2.0 analysis (BpmAnalyzerV2) over a folder of MP3s and compares them. It never writes to the files.
-  bpmGenie.Bench <song folder> [--reference <csv>] [--out <folder>] [--limit <n>]
-The reference CSV has one Name,BPM row per song, where Name is the file name without .mp3.
-It writes results.csv (one row per song) and summary.txt (V1 vs V2 agreement and accuracy).
+Bench\bpmGenie.Bench is a console program that runs selected `IBpmAnalyzer` and `IKeyAnalyzer` implementations
+over a folder of MP3s and compares them. It never writes to the files.
+  bpmGenie.Bench <song folder> [--reference <csv>] [--out <folder>] [--analyzers v1,v2,beatthis,beatthis-dbn] [--key] [--limit <n>]
+The reference CSV has one Name,BPM row per song (or multiple named detector columns), where Name is the file name without .mp3.
+It writes results.csv (one row per song) and summary.txt (agreement, accuracy against reference, and timing).
 
 LICENSE
 -------
@@ -54,7 +58,7 @@ Copyright (c) 2026 William Harvey
 
 bpmGenie is released under the MIT License: you may use, copy, modify, merge, publish, distribute, sublicense and/or sell copies of it, provided the copyright notice and permission notice are included. It is provided "as is", without warranty of any kind. See the LICENSE file for the full text.
 
-bpmGenie ships with NWaves (MIT), TagLib# (LGPL 2.1) and an LGPL build of FFmpeg 9.0.2, each under its own license. The release's licenses folder has their notices and license texts (THIRD-PARTY-NOTICES.txt).
+bpmGenie ships with NWaves (MIT), TagLib# (LGPL 2.1) and an LGPL build of FFmpeg 9.1, each under its own license. The release's licenses folder has their notices and license texts (THIRD-PARTY-NOTICES.txt).
 
 CONTRIBUTING
 ------------

@@ -16,15 +16,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The app's decoder and V1 analyzer, compiled in unchanged; V2 is the BpmGenie.Core library -->
+    <!-- The app's decoder, compiled in unchanged; V1, V2 and BeatThis live in BpmGenie.Core -->
     <Compile Include="..\AudioDecoder.cs" Link="App\AudioDecoder.cs" />
-    <Compile Include="..\BpmAnalyzerV1.cs" Link="App\BpmAnalyzerV1.cs" />
     <ProjectReference Include="..\BpmGenie.Core\BpmGenie.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Same FFmpeg 9.0.2 build and layout as the app -->
-    <None Include="C:\tools\abx\ffmpeg\ffmpeg.exe" Link="ffmpeg\ffmpeg.exe" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Same FFmpeg 9.1 build and ONNX models layout as the app -->
+    <None Include="C:\tools\abx\ffmpeg\ffmpeg.exe" Condition="Exists('C:\tools\abx\ffmpeg\ffmpeg.exe')" Link="ffmpeg\ffmpeg.exe" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\models\beat_this.onnx" Condition="Exists('..\models\beat_this.onnx')" Link="models\beat_this.onnx" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\models\keynet.onnx" Condition="Exists('..\models\keynet.onnx')" Link="models\keynet.onnx" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\models\openkeyscan3.onnx" Condition="Exists('..\models\openkeyscan3.onnx')" Link="models\openkeyscan3.onnx" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
